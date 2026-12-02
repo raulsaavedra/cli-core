@@ -649,32 +649,36 @@ impl<'t> Writer<'t> {
             ..Rendered::default()
         };
         for (index, link) in self.links.into_iter().enumerate() {
-            let Some(&(line, start_col, end_col)) = places.get(&Mark::Link(index)) else {
+            let Some(spans) = places.get(&Mark::Link(index)) else {
                 continue;
             };
             if !rendered.links.contains(&link) {
                 rendered.links.push(link.clone());
             }
-            rendered.link_occurrences.push(LinkOccurrence {
-                link,
-                line,
-                start_col,
-                end_col,
-            });
+            for &(line, start_col, end_col) in spans {
+                rendered.link_occurrences.push(LinkOccurrence {
+                    link: link.clone(),
+                    line,
+                    start_col,
+                    end_col,
+                });
+            }
         }
         for (index, file_ref) in self.files.into_iter().enumerate() {
-            let Some(&(line, start_col, end_col)) = places.get(&Mark::File(index)) else {
+            let Some(spans) = places.get(&Mark::File(index)) else {
                 continue;
             };
             if !rendered.file_refs.contains(&file_ref) {
                 rendered.file_refs.push(file_ref.clone());
             }
-            rendered.file_ref_occurrences.push(FileRefOccurrence {
-                file_ref,
-                line,
-                start_col,
-                end_col,
-            });
+            for &(line, start_col, end_col) in spans {
+                rendered.file_ref_occurrences.push(FileRefOccurrence {
+                    file_ref: file_ref.clone(),
+                    line,
+                    start_col,
+                    end_col,
+                });
+            }
         }
         rendered.lines = self
             .rows
@@ -685,19 +689,19 @@ impl<'t> Writer<'t> {
     }
 }
 
-fn locate(rows: &[Row]) -> HashMap<Mark, (usize, usize, usize)> {
-    let mut places: HashMap<Mark, (usize, usize, usize)> = HashMap::new();
+fn locate(rows: &[Row]) -> HashMap<Mark, Vec<(usize, usize, usize)>> {
+    let mut places: HashMap<Mark, Vec<(usize, usize, usize)>> = HashMap::new();
     for (line, row) in rows.iter().enumerate() {
         let mut col = 0;
         for piece in row {
             let size = width(&piece.text);
             if let Some(mark) = piece.mark {
-                match places.get_mut(&mark) {
-                    None => {
-                        places.insert(mark, (line, col, col + size));
+                if size > 0 {
+                    let spans = places.entry(mark).or_default();
+                    match spans.last_mut() {
+                        Some(place) if place.0 == line && place.2 == col => place.2 = col + size,
+                        _ => spans.push((line, col, col + size)),
                     }
-                    Some(place) if place.0 == line => place.2 = col + size,
-                    Some(_) => {}
                 }
             }
             col += size;

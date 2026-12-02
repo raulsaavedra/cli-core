@@ -360,6 +360,22 @@ fn repeated_file_references_keep_each_occurrence() {
 }
 
 #[test]
+fn wrapped_links_and_file_references_record_every_visual_row() {
+    let file_result = rendered("See [a very long file reference label that wraps](file:///abs/path/own-cap.ts#L12).", 24);
+    assert_eq!(file_result.file_refs.len(), 1);
+    let file_lines: Vec<usize> = file_result.file_ref_occurrences.iter().map(|occurrence| occurrence.line).collect();
+    assert!(file_lines.len() >= 2, "expected multi-row file ref spans, got {file_lines:?}");
+    assert!(file_lines.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!(file_result.file_ref_occurrences.iter().all(|occurrence| occurrence.file_ref.path == "/abs/path/own-cap.ts" && occurrence.file_ref.line == Some(12)));
+
+    let url_result = rendered("Open https://example.com/very/long/path/that/must/wrap/across/rows now.", 24);
+    assert_eq!(url_result.links.len(), 1);
+    let url_lines: Vec<usize> = url_result.link_occurrences.iter().map(|occurrence| occurrence.line).collect();
+    assert!(url_lines.len() >= 2, "expected multi-row URL spans, got {url_lines:?}");
+    assert!(url_result.link_occurrences.iter().all(|occurrence| occurrence.link.href == "https://example.com/very/long/path/that/must/wrap/across/rows"));
+}
+
+#[test]
 fn task_lists_show_their_boxes() {
     assert_eq!(plain("- [x] done\n- [ ] open\n", 30), vec!["☑ done", "☐ open"]);
 }
