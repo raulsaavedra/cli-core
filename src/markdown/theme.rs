@@ -18,9 +18,9 @@ impl Default for Theme {
     fn default() -> Theme {
         Theme {
             prose: Color::Rgb(0xE6, 0xEB, 0xF3),
-            strong: Color::Rgb(0xAD, 0xDB, 0x67),
-            heading: Color::Rgb(0xD7, 0x77, 0x57),
-            subheading: Color::Rgb(0xE4, 0xBA, 0x6A),
+            strong: Color::Rgb(0xFF, 0xFF, 0xFF),
+            heading: Color::Rgb(0xB3, 0x8C, 0xFF),
+            subheading: Color::Rgb(0xD0, 0xBC, 0xFF),
             minor: Color::Rgb(0xFF, 0xFF, 0xFF),
             code: Color::Rgb(0xAF, 0xD7, 0xFF),
             link: Color::Rgb(0xAF, 0xD7, 0xFF),
