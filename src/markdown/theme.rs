@@ -17,7 +17,7 @@ pub struct Theme {
 impl Default for Theme {
     fn default() -> Theme {
         Theme {
-            prose: Color::Rgb(0xD6, 0xDE, 0xEB),
+            prose: Color::Rgb(0xE6, 0xEB, 0xF3),
             strong: Color::Rgb(0xAD, 0xDB, 0x67),
             heading: Color::Rgb(0xFF, 0xCB, 0x6B),
             subheading: Color::Rgb(0x7F, 0xDB, 0xCA),
